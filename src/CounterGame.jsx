@@ -1,39 +1,22 @@
-import React, { useState } from 'react';
+import { useReducer, useRef, useCallback } from "react";
 
-const CounterGame = () => {
-  const [count, setCount] = useState(0);
+const initialState = { count: 0, history: [] };
 
-  const increment = () => {
-    setCount(count + 1);
-  };
-
-  const decrement = () => {
-    setCount(count - 1);
-  };
-
-  const reset = () => {
-    setCount(0);
-  };
-
-  return (
-    <div className="counter-game">
-      <h2>Contador Interactivo</h2>
-      <div className="counter-display">
-        <span className="count">{count}</span>
-      </div>
-      <div className="counter-controls">
-        <button onClick={decrement} className="btn btn-decrement">
-          -
-        </button>
-        <button onClick={reset} className="btn btn-reset">
-          Reset
-        </button>
-        <button onClick={increment} className="btn btn-increment">
-          +
-        </button>
-      </div>
-    </div>
-  );
-};
-
-export default CounterGame;
+function reducer(state, action) {
+  switch (action.type) {
+    case "increment":
+      return { 
+        count: state.count + 1, 
+        history: [...state.history, `+1 (Nuevo valor: ${state.count + 1})`] 
+      };
+    case "decrement":
+      return { 
+        count: state.count - 1, 
+        history: [...state.history, `-1 (Nuevo valor: ${state.count - 1})`] 
+      };
+    case "reset":
+      return initialState;
+    default:
+      return state;
+  }
+}
