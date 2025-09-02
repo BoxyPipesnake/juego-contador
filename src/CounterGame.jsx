@@ -2,22 +2,49 @@ import { useReducer, useRef, useEffect, useCallback } from "react";
 
 const initialState = { count: 0, history: [], customIncrement: 1 };
 
+// Función para cargar el estado desde localStorage
+const loadStateFromStorage = () => {
+  try {
+    const savedState = localStorage.getItem('counterGameState');
+    if (savedState) {
+      return JSON.parse(savedState);
+    }
+  } catch (error) {
+    console.error('Error loading state from localStorage:', error);
+  }
+  return initialState;
+};
+
+// Función para guardar el estado en localStorage
+const saveStateToStorage = (state) => {
+  try {
+    localStorage.setItem('counterGameState', JSON.stringify(state));
+  } catch (error) {
+    console.error('Error saving state to localStorage:', error);
+  }
+};
+
 function reducer(state, action) {
+  let newState;
+  
   switch (action.type) {
     case "increment":
-      return { 
+      newState = { 
         count: state.count + action.payload, 
         history: [...state.history, `+${action.payload} (Nuevo valor: ${state.count + action.payload})`],
         customIncrement: state.customIncrement
       };
+      break;
     case "decrement":
-      return { 
+      newState = { 
         count: state.count - 1, 
         history: [...state.history, `-1 (Nuevo valor: ${state.count - 1})`],
         customIncrement: state.customIncrement
       };
+      break;
     case "reset":
-      return initialState;
+      newState = initialState;
+      break;
     case "undo":
       if (state.history.length === 0) return state;
       const newHistory = state.history.slice(0, -1);
@@ -31,29 +58,40 @@ function reducer(state, action) {
         newCount = state.count + 1;
       }
       
-      return {
+      newState = {
         count: newCount,
         history: newHistory,
         customIncrement: state.customIncrement
       };
+      break;
     case "setCustomIncrement":
-      return {
+      newState = {
         ...state,
         customIncrement: action.payload
       };
+      break;
     default:
       return state;
   }
+  
+  // Guardar en localStorage después de cada cambio
+  saveStateToStorage(newState);
+  return newState;
 }
 
 function CounterGame() {
-  const [state, dispatch] = useReducer(reducer, initialState);
+  const [state, dispatch] = useReducer(reducer, loadStateFromStorage());
   const incrementBtnRef = useRef(null);
 
   // Fijar el foco en el botón de incremento al renderizar
   useEffect(() => {
     incrementBtnRef.current.focus();
   }, []);
+
+  // Guardar en localStorage cada vez que cambie el estado
+  useEffect(() => {
+    saveStateToStorage(state);
+  }, [state]);
 
   // Optimizar funciones con useCallback
   const handleIncrement = useCallback(() => {
