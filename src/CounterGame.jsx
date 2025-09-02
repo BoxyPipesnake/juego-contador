@@ -1,4 +1,4 @@
-import { useReducer, useRef, useCallback } from "react";
+import { useReducer, useRef, useEffect, useCallback } from "react";
 
 const initialState = { count: 0, history: [] };
 
@@ -30,12 +30,25 @@ function CounterGame() {
     incrementBtnRef.current.focus();
   }, []);
 
+  // Optimizar funciones con useCallback
+  const handleIncrement = useCallback(() => {
+    dispatch({ type: "increment" });
+  }, []);
+
+  const handleDecrement = useCallback(() => {
+    dispatch({ type: "decrement" });
+  }, []);
+
+  const handleReset = useCallback(() => {
+    dispatch({ type: "reset" });
+  }, []);
+
   return (
     <div>
       <h2>Contador: {state.count}</h2>
-      <button ref={incrementBtnRef} onClick={() => dispatch({ type: "increment" })}>+</button>
-      <button onClick={() => dispatch({ type: "decrement" })}>-</button>
-      <button onClick={() => dispatch({ type: "reset" })}>Reset</button>
+      <button ref={incrementBtnRef} onClick={handleIncrement}>+</button>
+      <button onClick={handleDecrement}>-</button>
+      <button onClick={handleReset}>Reset</button>
 
       <h3>Historial de cambios:</h3>
       <ul>
@@ -46,3 +59,5 @@ function CounterGame() {
     </div>
   );
 }
+
+export default CounterGame;
